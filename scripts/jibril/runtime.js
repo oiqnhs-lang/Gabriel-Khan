@@ -55,7 +55,7 @@ function commandConfig() {
   return { BOT_NAME: "جبريل", DEV_NAME: "جبريل", DEV_IDS: ids, DEV_ID: ids[0] || "" };
 }
 
-const names = ["commands", "prefix", "nik", "nm", "info", "unsend", "song", "addlok", "atomic", "devil", "angel", "admin", "kornos"];
+const names = ["commands", "prefix", "nik", "nm", "info", "unsend", "song", "addlok", "devil", "angel", "admin", "kornos"];
 const handlers = Object.fromEntries(names.map(name => [name, require(`./commands/${name}`)]));
 
 function rememberMessage(messageID) {
@@ -129,7 +129,7 @@ async function start(api) {
   saveCookies();
   setInterval(beat, 10000).unref();
   setInterval(saveCookies, 10 * 60 * 1000).unref();
-  for (const name of ["nik", "nm", "atomic", "devil", "angel"]) {
+  for (const name of ["nik", "nm", "devil", "angel"]) {
     try {
       await handlers[name].resumeAll?.({
         api,
