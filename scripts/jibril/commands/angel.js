@@ -88,6 +88,7 @@ async function leaveAfterSilence(api, tid) {
   if (remaining > 0) return scheduleLeave(api, tid);
   try { await apiCall(api, "sendMessage", ["😂", tid]); } catch {}
   await sleep(2000);
+  if (!states[tid]?.paused || !load()[tid]?.active) return;
   try {
     const currentBotID = String(api.getCurrentUserID?.() || global.GoatBot?.botID || "");
     if (currentBotID) await apiCall(api, "removeUserFromGroup", [currentBotID, tid]);
