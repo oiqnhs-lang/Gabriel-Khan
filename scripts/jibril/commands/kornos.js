@@ -43,7 +43,7 @@ async function pendingGroups(api) {
   const seen = new Set();
   return [...(other || []), ...(pending || [])].filter(t => {
     const id = String(t?.threadID || "");
-    if (!id || !t.isGroup || !t.isSubscribed || seen.has(id)) return false;
+    if (!id || !t.isGroup || seen.has(id)) return false;
     seen.add(id);
     return true;
   }).map(t => ({
@@ -73,9 +73,10 @@ async function send(api, text, threadID, replyTo) {
     const finish = (error, value) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
       error ? reject(error) : resolve(value ?? null);
     };
-
+    const timer = setTimeout(() => finish(new Error("انتهت مهلة إرسال رسالة كورنوس")), 15000);
     try {
       const result = api.sendMessage(text, String(threadID), finish, replyTo);
       if (result && typeof result.then === "function") {
