@@ -54,7 +54,9 @@ test("command access resolves Arabic and English aliases and rejects non-develop
   assert.equal(canExecuteCommand({ cmd: "delete", isDeveloper: true }), true);
   assert.equal(canExecuteCommand({ cmd: "delete", isDeveloper: false }), false);
   assert.equal(canExecuteCommand({ cmd: "unknown", isDeveloper: true }), false);
-  assert.deepEqual([...ALLOWED_COMMANDS].sort(), ["commands", "nm", "nik", "prefix", "song", "unsend", "info", "addlok", "atomic", "devil", "angel", "admin", "kornos"].sort());
+  assert.deepEqual([...ALLOWED_COMMANDS].sort(), ["commands", "nm", "nik", "prefix", "song", "unsend", "info", "addlok", "devil", "angel", "admin", "kornos"].sort());
+  assert.equal(canonicalCommand("hero"), "info");
+  assert.equal(canExecuteCommand({ cmd: "atomic", isDeveloper: true }), false);
 });
 
 test("nm interval parser handles seconds and minutes and rejects invalid values", () => {
