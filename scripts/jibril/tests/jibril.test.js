@@ -105,11 +105,11 @@ test("unsend calls the FCA callback signature and only accepts a bot-authored re
   assert.equal(deleted, "bot-message");
 });
 
-test("all ten Jibril command adapters are shipped", () => {
+test("all eleven Jibril command adapters are shipped", () => {
   const directory = path.resolve(__dirname, "../../cmds");
   const fs = require("node:fs");
   const files = fs.readdirSync(directory).filter(file => file.endsWith(".js")).sort();
-  assert.deepEqual(files, ["addlok.js", "atomic.js", "commands.js", "devil.js", "info.js", "nik.js", "nm.js", "prefix.js", "song.js", "unsend.js"]);
+  assert.deepEqual(files, ["addlok.js", "angel.js", "atomic.js", "commands.js", "devil.js", "info.js", "nik.js", "nm.js", "prefix.js", "song.js", "unsend.js"]);
   for (const file of files) {
     const command = require(path.join(directory, file));
     assert.equal(typeof command.onStart, "function", `${file} must export onStart`);
