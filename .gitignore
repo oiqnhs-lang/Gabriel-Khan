@@ -43,3 +43,13 @@ media-cache/
 panindigan-session*/
 jibril-data/
 config.json
+
+node_modules/
+.env
+.env.*
+config.json
+appstate.json
+appState.json
+jibril-data/
+data/
+*.log
