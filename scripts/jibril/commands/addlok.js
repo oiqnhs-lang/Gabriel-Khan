@@ -25,7 +25,7 @@ module.exports = async (api, event, args, startTime, loadData, saveData, timers,
   const data = (await loadData()) || {}; data.addlok ||= { list: [], rooms: {} }; data.addlok.list ||= []; data.addlok.rooms ||= {};
   const rest = args.slice(1), action = String(rest[0] || "").toLowerCase();
   const reply = msg => send(api, tid, msg, event.messageID);
-  if (!action) return reply("🔒 ADDLOK للمطور فقط\n/addlok ns ID — حفظ حساب\n/addlok قائمة — عرض المحفوظين\n/addlok on — انتظار خروج عضو وإضافة حساب واحد\n/addlok off — إيقاف الانتظار");
+  if (!action) return reply("🔒 ADDLOK للمطور فقط\n/addlock ns ID — حفظ حساب\n/addlock قائمة — عرض المحفوظين\n/addlock on — انتظار خروج عضو وإضافة حساب واحد\n/addlock off — إيقاف الانتظار");
   if (["ns", "save"].includes(action)) {
     const ids = rest.slice(1).flatMap(x => String(x).split(/[ ,]+/)).filter(x => ID_RE.test(x));
     const map = new Map(data.addlok.list.filter(x => ID_RE.test(String(x.uid))).map(x => [String(x.uid), x]));
@@ -36,12 +36,12 @@ module.exports = async (api, event, args, startTime, loadData, saveData, timers,
   if (["قائمة", "قائمه", "list", "ls"].includes(action)) return reply(data.addlok.list.length ? data.addlok.list.map((x,i)=>`${i+1}. ${x.name || x.uid} — ${x.uid}`).join("\n") : "القائمة فارغة.");
   if (["عرض", "show", "view"].includes(action)) {
     const uid = String(event?.messageReply?.senderID || event?.messageReply?.userID || "");
-    return reply(ID_RE.test(uid) ? `🆔 ID: ${uid}` : "رد على رسالة العضو أولاً ثم اكتب /addlok عرض.");
+    return reply(ID_RE.test(uid) ? `🆔 ID: ${uid}` : "رد على رسالة العضو أولاً ثم اكتب /addlock عرض.");
   }
   if (["فلتر", "clear", "مسح"].includes(action)) { data.addlok.list = []; await saveData(data); return reply("🧹 تم مسح الحسابات المحفوظة."); }
   if (["on", "تشغيل"].includes(action)) { data.addlok.rooms[tid] = { enabled: true, cursor: Number(data.addlok.rooms[tid]?.cursor || 0) }; await saveData(data); return reply("✅ تم تفعيل الانتظار. سيُضاف حساب واحد فقط عند مغادرة عضو، مع مهلة حماية بين المحاولات."); }
   if (["off", "ايقاف", "إيقاف"].includes(action)) { data.addlok.rooms[tid] = { ...(data.addlok.rooms[tid] || {}), enabled: false }; await saveData(data); return reply("🛑 تم إيقاف Addlok في هذه المجموعة."); }
-  return reply("أمر غير معروف. استخدم /addlok للمساعدة.");
+  return reply("أمر غير معروف. استخدم /addlock للمساعدة.");
 };
 module.exports.handleEvent = async (api, event, loadData, saveData, botID) => {
   const tid = String(event?.threadID || "");
