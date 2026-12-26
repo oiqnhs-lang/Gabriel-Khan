@@ -111,7 +111,7 @@ test("all thirteen Jibril command adapters are shipped", () => {
   const directory = path.resolve(__dirname, "../../cmds");
   const fs = require("node:fs");
   const files = fs.readdirSync(directory).filter(file => file.endsWith(".js")).sort();
-  assert.deepEqual(files, ["addlok.js", "admin.js", "angel.js", "atomic.js", "commands.js", "devil.js", "info.js", "kornos.js", "nik.js", "nm.js", "prefix.js", "song.js", "unsend.js"]);
+  assert.deepEqual(files, ["addlok.js", "admin.js", "angel.js", "commands.js", "devil.js", "info.js", "kornos.js", "nik.js", "nm.js", "prefix.js", "song.js", "unsend.js"]);
   for (const file of files) {
     const command = require(path.join(directory, file));
     assert.equal(typeof command.onStart, "function", `${file} must export onStart`);
@@ -122,16 +122,14 @@ test("all thirteen Jibril command adapters are shipped", () => {
 
 test("new legacy Jibril commands are developer-only and expose event hooks where needed", () => {
   const addlok = require("../commands/addlok");
-  const atomic = require("../commands/atomic");
   const devil = require("../commands/devil");
   assert.equal(typeof addlok, "function");
   assert.equal(typeof addlok.handleEvent, "function");
-  assert.equal(typeof atomic, "function");
   assert.equal(typeof devil, "function");
   assert.equal(typeof devil.handleMessage, "function");
   assert.equal(canExecuteCommand({ cmd: "ديفل", isDeveloper: true }), true);
   assert.equal(canExecuteCommand({ cmd: "addlock", isDeveloper: true }), true);
-  assert.equal(canExecuteCommand({ cmd: "atomic", isDeveloper: false }), false);
+  assert.equal(canExecuteCommand({ cmd: "atomic", isDeveloper: true }), false);
 });
 
 test("YouTube song command exposes yt-dlp helpers and parses durations", () => {
