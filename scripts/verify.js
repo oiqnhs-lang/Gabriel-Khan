@@ -11,7 +11,10 @@ const jsonFiles = [];
 
 function walk(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (ignored.has(entry.name)) continue;
+    if (
+      ignored.has(entry.name) ||
+      (entry.isDirectory() && entry.name.startsWith("backup-"))
+    ) continue;
     const fullPath = path.join(directory, entry.name);
     if (entry.isDirectory()) walk(fullPath);
     else if (entry.isFile()) {

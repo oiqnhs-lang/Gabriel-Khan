@@ -17,6 +17,7 @@ const APPSTATE_FILE = path.join(DATA_DIR, `appState${SUFFIX}.json`);
 
 const { normalizeData } = require("./JIBRIL/data-store");
 const { canExecuteCommand } = require("./JIBRIL/command-access");
+const { isThreadDisabled } = require("./JIBRIL/command-control");
 const stats = require("./JIBRIL/stats");
 
 const startedAt = Date.now() - process.uptime() * 1000;
@@ -54,7 +55,7 @@ function commandConfig() {
   return { BOT_NAME: "جبريل", DEV_NAME: "جبريل", DEV_IDS: ids, DEV_ID: ids[0] || "" };
 }
 
-const names = ["commands", "prefix", "nik", "nm", "info", "unsend", "song", "addlok", "atomic", "devil", "angel"];
+const names = ["commands", "prefix", "nik", "nm", "info", "unsend", "song", "addlok", "atomic", "devil", "angel", "admin", "kornos"];
 const handlers = Object.fromEntries(names.map(name => [name, require(`./commands/${name}`)]));
 
 function rememberMessage(messageID) {
@@ -77,6 +78,14 @@ async function run(name, { api, event, args, commandName }) {
     return;
   }
   if (!canExecuteCommand({ cmd: name, isDeveloper: true })) return;
+  if (
+    name !== "admin" &&
+    event?.isGroup === true &&
+    isThreadDisabled(
+      readJson(path.join(DATA_DIR, `messenger-state-${SESSION_ID}.json`)),
+      event?.threadID
+    )
+  ) return;
   if (name !== "devil" && String(event?.body || "").length > MAX_COMMAND_LENGTH) return;
   if (rememberMessage(event?.messageID)) return;
 
@@ -144,7 +153,9 @@ function command(name, aliases, description) {
     ...(name === "commands" ? { onLoad: ({ api }) => { start(api).catch(error => console.error("[جبريل]", error.message)); } } : {}),
     ...(name === "addlok" ? { onEvent: ({ api, event }) => handlers.addlok.handleEvent?.(api, event, loadData, saveData, String(api.getCurrentUserID())) } : {}),
     ...(name === "devil" ? { onEvent: ({ api, event }) => handlers.devil.handleMessage?.(event, String(api.getCurrentUserID())) } : {}),
-    ...(name === "angel" ? { onEvent: ({ api, event }) => handlers.angel.handleMessage?.(event, String(api.getCurrentUserID())) } : {})
+    ...(name === "angel" ? { onEvent: ({ api, event }) => handlers.angel.handleMessage?.(event, String(api.getCurrentUserID())) } : {}),
+    ...(name === "admin" ? { onEvent: ({ api, event }) => Promise.resolve(handlers.admin.handleChat({ api, event, access: { isDeveloper: developerIds().includes(String(event?.senderID || event?.userID || event?.author || "")) } })).catch(err => console.error("[JIBRIL ADMIN]", err)) } : {}),
+    ...(name === "kornos" ? { onReply: handlers.kornos.onReply } : {})
   };
 }
 

@@ -11,6 +11,9 @@ const DETAILS = [
   ["addlok", "addlock", "حفظ الحسابات وإضافة حساب واحد عند مغادرة عضو"],
   ["atomic", "اتوميك", "نظام التكرار المستقل"],
   ["devil", "ديفل", "نظام الرسائل والمؤقت دون مغادرة المجموعة"],
+  ["angel", "ملاك", "نظام الملاك وإدارة أحداثه"],
+  ["admin", "إدارة", "لوحة إدارة جبريل التفاعلية"],
+  ["kornos", "كورنوس", "إدارة طلبات المراسلة والمجموعات"],
 ];
 
 module.exports = async (api, event, args, startTime, loadData, saveData, timers, config, host, sent, botID, builtins, customs, commands, access = {}) => {

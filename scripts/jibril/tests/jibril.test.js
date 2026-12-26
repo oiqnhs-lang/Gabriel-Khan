@@ -54,7 +54,7 @@ test("command access resolves Arabic and English aliases and rejects non-develop
   assert.equal(canExecuteCommand({ cmd: "delete", isDeveloper: true }), true);
   assert.equal(canExecuteCommand({ cmd: "delete", isDeveloper: false }), false);
   assert.equal(canExecuteCommand({ cmd: "unknown", isDeveloper: true }), false);
-  assert.deepEqual([...ALLOWED_COMMANDS].sort(), ["commands", "nm", "nik", "prefix", "song", "unsend", "info", "addlok", "atomic", "devil"].sort());
+  assert.deepEqual([...ALLOWED_COMMANDS].sort(), ["commands", "nm", "nik", "prefix", "song", "unsend", "info", "addlok", "atomic", "devil", "angel", "admin", "kornos"].sort());
 });
 
 test("nm interval parser handles seconds and minutes and rejects invalid values", () => {
@@ -105,11 +105,11 @@ test("unsend calls the FCA callback signature and only accepts a bot-authored re
   assert.equal(deleted, "bot-message");
 });
 
-test("all eleven Jibril command adapters are shipped", () => {
+test("all thirteen Jibril command adapters are shipped", () => {
   const directory = path.resolve(__dirname, "../../cmds");
   const fs = require("node:fs");
   const files = fs.readdirSync(directory).filter(file => file.endsWith(".js")).sort();
-  assert.deepEqual(files, ["addlok.js", "angel.js", "atomic.js", "commands.js", "devil.js", "info.js", "nik.js", "nm.js", "prefix.js", "song.js", "unsend.js"]);
+  assert.deepEqual(files, ["addlok.js", "admin.js", "angel.js", "atomic.js", "commands.js", "devil.js", "info.js", "kornos.js", "nik.js", "nm.js", "prefix.js", "song.js", "unsend.js"]);
   for (const file of files) {
     const command = require(path.join(directory, file));
     assert.equal(typeof command.onStart, "function", `${file} must export onStart`);
@@ -167,4 +167,30 @@ test("data store preserves valid Atomic room settings", () => {
   assert.equal(data.atomic.rooms["123456"].interval, 60000);
   assert.equal(data.atomic.rooms["123456"].enabled, true);
   assert.equal(data.atomic.rooms.invalid, undefined);
+});
+
+
+const { isThreadDisabled, setThreadDisabled } = require("../JIBRIL/command-control");
+
+test("group commands are enabled by default and can be disabled per group", () => {
+  const state = { groups: [{ threadID: "111" }, { threadID: "222" }] };
+
+  assert.equal(isThreadDisabled(state, "111"), false);
+  assert.equal(isThreadDisabled(state, "222"), false);
+
+  setThreadDisabled(state, "111", true);
+  assert.equal(isThreadDisabled(state, "111"), true);
+  assert.equal(isThreadDisabled(state, "222"), false);
+
+  setThreadDisabled(state, "111", false);
+  assert.equal(isThreadDisabled(state, "111"), false);
+  assert.deepEqual(state.disabledThreads, []);
+});
+
+test("group command control normalizes IDs and ignores empty IDs", () => {
+  const state = {};
+  setThreadDisabled(state, 123456, true);
+
+  assert.equal(isThreadDisabled(state, "123456"), true);
+  assert.equal(isThreadDisabled(state, ""), false);
 });
