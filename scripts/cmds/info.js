@@ -1,1 +1,1 @@
-module.exports = require("../jibril/runtime").command("info", ["معلومات", "معلوماتي"], "معلومات جبريل ومدة التشغيل");
+module.exports = require("../jibril/runtime").command("info", ["معلومات", "معلوماتي", "hero", "botinfo", "binfo", "uptime", "ابتايم"], "معلومات جبريل ومدة التشغيل");
