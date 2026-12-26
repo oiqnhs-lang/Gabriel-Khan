@@ -1,6 +1,6 @@
 "use strict";
 
-// DAVID V1 — /angel v5
+// JIBRIL ANGEL — session-isolated automatic messaging
 // JIBRIL adapter: preserve Angel behavior with session-isolated storage.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -9,6 +9,7 @@ const DATA_DIR = path.resolve(process.env.JIBRIL_DATA_DIR || path.join(__dirname
 const SESSION_ID = /^[12]$/.test(String(process.env.JIBRIL_SESSION_ID || "1")) ? String(process.env.JIBRIL_SESSION_ID || "1") : "1";
 const DATA = path.join(DATA_DIR, "angel-data-" + SESSION_ID + ".json");
 const intervals = Object.create(null);
+const leaveTimers = Object.create(null);
 const states = Object.create(null);
 let restored = false;
 let activeApi = null;
@@ -74,6 +75,39 @@ function clearRoomTimer(tid) {
   clearTimeout(intervals[tid]);
   delete intervals[tid];
 }
+function clearLeaveTimer(tid) {
+  clearTimeout(leaveTimers[tid]);
+  delete leaveTimers[tid];
+}
+async function leaveAfterSilence(api, tid) {
+  delete leaveTimers[tid];
+  const fresh = load()[tid];
+  const state = states[tid];
+  if (!fresh?.active || !state?.paused) return;
+  const remaining = 16 * 60 * 1000 - (Date.now() - Number(state.lastHumanTs || Date.now()));
+  if (remaining > 0) return scheduleLeave(api, tid);
+  try { await apiCall(api, "sendMessage", ["😂", tid]); } catch {}
+  await sleep(2000);
+  try {
+    const currentBotID = String(api.getCurrentUserID?.() || global.GoatBot?.botID || "");
+    if (currentBotID) await apiCall(api, "removeUserFromGroup", [currentBotID, tid]);
+  } catch (error) {
+    console.warn("[ANGEL] تعذرت مغادرة المجموعة:", String(error?.message || error).slice(0, 140));
+  }
+  const data = load();
+  if (data[tid]) { data[tid].active = false; save(data); }
+  delete states[tid];
+  clearRoomTimer(tid);
+  clearLeaveTimer(tid);
+}
+function scheduleLeave(api, tid) {
+  clearLeaveTimer(tid);
+  const state = states[tid];
+  if (!state?.paused) return;
+  const remaining = Math.max(0, 16 * 60 * 1000 - (Date.now() - Number(state.lastHumanTs || Date.now())));
+  leaveTimers[tid] = setTimeout(() => leaveAfterSilence(api, tid), remaining);
+  leaveTimers[tid].unref?.();
+}
 function scheduleNext(api, tid, td) {
   clearRoomTimer(tid);
   if (!td?.active || !td?.message) return;
@@ -108,6 +142,7 @@ function scheduleNext(api, tid, td) {
     if ((st.consecutive || 0) >= 3) {
       st.paused = true;
       states[tid] = st;
+      scheduleLeave(api, tid);
       return;
     }
 
@@ -147,6 +182,7 @@ async function handleMessage(event, botID) {
   const st = states[tid];
   st.consecutive = 0;
   st.lastHumanTs = Date.now();
+  clearLeaveTimer(tid);
   if (st.paused) {
     st.paused = false;
     const td = load()[tid];
@@ -182,6 +218,7 @@ module.exports = async function (
 
   if (sub === "off") {
     clearRoomTimer(tid);
+    clearLeaveTimer(tid);
     delete states[tid];
     if (data[tid]) { data[tid].active = false; save(data); }
     return reply("✅ تم إيقاف Angel.");
@@ -191,8 +228,8 @@ module.exports = async function (
   const nums = commandArgs.filter(value => /^\d+$/.test(value));
   const textParts = commandArgs.filter(value => !/^\d+$/.test(value) && value.toLowerCase() !== "on");
   const msg = textParts.join(" ").trim() || data[tid]?.message || "🌸 مرحباً!";
-  const minS = parseInt(nums[0], 10) || 60;
-  const maxS = Math.max(parseInt(nums[1], 10) || minS, minS);
+  const minS = Math.max(1, Math.min(86400, parseInt(nums[0], 10) || 60));
+  const maxS = Math.max(minS, Math.min(86400, parseInt(nums[1], 10) || minS));
 
   data[tid] = { active: true, message: msg, minSeconds: minS, maxSeconds: maxS };
   save(data);
@@ -212,6 +249,7 @@ module.exports.restoreAll = restoreAll;
 module.exports.resumeAll = context => restoreAll(context?.api);
 module.exports.stopAll = () => {
   for (const tid of Object.keys(intervals)) clearRoomTimer(tid);
+  for (const tid of Object.keys(leaveTimers)) clearLeaveTimer(tid);
   for (const tid of Object.keys(states)) delete states[tid];
 };
-module.exports._internals = { load, save, scheduleNext, states, intervals, DATA, SESSION_ID };
+module.exports._internals = { load, save, scheduleNext, scheduleLeave, states, intervals, leaveTimers, DATA, SESSION_ID };
