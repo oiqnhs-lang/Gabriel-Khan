@@ -67,7 +67,7 @@ module.exports = async (api, event, args, startTime) => {
   const memoryPercent = metrics.systemTotal ? ((metrics.rss / metrics.systemTotal) * 100).toFixed(3) : "0.000";
 
   const message = [
-    "╭━━━〔 👼 جبريل · INFORMATION 〕━━━╮",
+    "✦ 𝑱𝑰𝑩𝑹𝑰𝑳 · CELESTIAL STATUS ✦",
     "",
     `📅 عدد أيام تشغيل البوت: ${Math.floor((now - started) / 86400000)} يوم`,
     `⏱️ مدة التشغيل: ${formatDuration(now - started)}`,
@@ -89,11 +89,11 @@ module.exports = async (api, event, args, startTime) => {
     `• Node.js: ${process.version}`,
     `• النظام: ${os.type()} ${os.release()} (${os.arch()})`,
     "",
-    "╰━━━━━━━━━━━━━━━━━━━━━━╯"
+    "✦ END OF REPORT ✦"
   ].join("\n");
 
   return sendMsg(api, message, threadID, event?.messageID);
 };
 
-module.exports.aliases = ["info", "معلومات", "معلوماتي"];
+module.exports.aliases = ["info", "معلومات", "معلوماتي", "hero", "botinfo", "binfo", "uptime", "ابتايم"];
 module.exports._internals = { formatDuration, formatBytes, getMetrics };
