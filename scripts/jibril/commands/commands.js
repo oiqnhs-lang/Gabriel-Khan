@@ -24,7 +24,9 @@ module.exports = async (api, event, args, startTime, loadData, saveData, timers,
   const lines = ["╭━━〔 🕊️ أوامر جبريل 〕━━╮", ""];
   for (const [name, alias, description] of DETAILS) {
     if (name !== "commands" && typeof commands?.[name] !== "function") continue;
-    lines.push(`• ${prefix}${name}  (${prefix}${alias})`, `  ${description}`);
+    const displayName = name === "addlok" ? "addlock" : name === "info" ? "hero" : name;
+    const displayAlias = name === "addlok" ? "addlock" : name === "info" ? "info" : alias;
+    lines.push(`• ${prefix}${displayName}  (${prefix}${displayAlias})`, `  ${description}`);
   }
   lines.push("", `ℹ️ البادئة الحالية: ${prefix}`, "🔒 جميع الأوامر للمطور المسجل فقط.");
   return api.sendMessage(lines.join("\n"), threadID, (err) => { if (err) console.error("[جبريل COMMANDS]", err.message || err); }, event?.messageID);
